@@ -1,0 +1,14 @@
+{
+  "title": "Sublinear Reordering Buffers for Temporal Approximate EF1",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "<p>For every fixed number of agents and approximation factor strictly below 1, pure goods and pure chores admit deterministic sublinear reordering buffers. The guarantee holds at every delegated-batch step and at periodic singleton checkpoints and completion. This answers the separate approximate smaller-buffer direction, not exact EF1 at every singleton step.</p><p>23 Lean 4.33.1 modules and 120 standard-only probes verify core contracts. The paper assembles the online algorithm. Exact tests for both signs and an independent cold replay passed.</p>",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "MIT",
+  "version": "1.0.0"
+}

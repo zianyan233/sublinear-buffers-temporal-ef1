@@ -1,0 +1,5 @@
+ordinary matching and strict Hall exits: 13110 402
+thinning: [('down', 4743), ('flat', 6139), ('up', 4743)]
+exact queue clocks: 23092
+goods certified transactions: 78817 [('checks', 6569), ('conflicts', 8), ('cycles', 4), ('high', 1), ('low', 3), ('paid', 3), ('set_aside', 0)] issued sha256 c2481e7e502a7e7c050179123ede594138121a1f8d32f963b2301d502efdea07
+chores certified transactions: 78818 [('checks', 6569), ('conflicts', 9), ('cycles', 4), ('high', 1), ('low', 3), ('paid', 3), ('set_aside', 2)] issued sha256 1c1a70c999c866dd3854be644f8595c24507b35ffb8cf336c194aed46d1722ba

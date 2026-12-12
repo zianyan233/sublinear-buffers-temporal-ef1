@@ -1,0 +1,188 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,left=28mm,right=28mm,top=24mm,bottom=26mm,headheight=14pt]{geometry}
+\usepackage{amsmath,unicode-math,lmodern,xcolor}
+\newenvironment{proof}{\par\smallskip\noindent\emph{Proof.}\ }{\hfill\rule{5pt}{5pt}\par\smallskip}
+\definecolor{link}{RGB}{21,75,104}
+\usepackage[colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link]{hyperref}
+\hypersetup{pdftitle={Sublinear reordering buffers for temporal approximate EF1},pdfauthor={Yuanhongde Wang}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{O_{n,\beta}}
+\newcommand{\EF}{\mathrm{EF1}}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\title{\bfseries Sublinear reordering buffers for\\temporal approximate EF1}
+\author{Yuanhongde Wang\\[-1pt]\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 2026 \quad\textbar\quad Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+Agents report additive values for indivisible items as they arrive. We give deterministic algorithms that keep only a sublinear number of items waiting at a time while preserving approximate envy-freeness up to one item. For each fixed $n\ge 2$ and $0<\beta<1$, let $N$ bound the number of distinct values per agent and $d=3^{n-1}$. A buffer of size $\Oh(N^{d/(d+1)})$ suffices for $\beta$-EF1 at every step under batch releases, or at every $n(n+1)$-th step and completion under singleton releases. Both results apply to goods only and to chores only. A failed matching search reveals many actual value levels and pays for a reset. The algorithm reserves packets for future resets along ordered subsequences. Their orientations may differ across agents. A separate terminal procedure for chores prevents two different parts of the allocation from needing the same deletion.
+\end{abstract}
+
+\section{The question and the guarantees}
+We use the reordering model of Amanatidis, Giaconi, Markakis and Protopapas~\cite{agmp}. The agents are fixed. At each tick a new item arrives and all agents' values for that item become known. With no lookahead the algorithm irrevocably assigns some of the new or previously buffered items, leaving at most $b$ unassigned. In \emph{sustained allocation of singletons} (SAS) at most one item can be assigned on each tick. In \emph{deferred allocation of batches} (DAB) any subset can be assigned simultaneously. At the end any remaining items must be assigned, with the same release rule. The buffer counts unassigned items, not the storage of numerical summaries.
+
+All items are goods or all are chores. Values are additive; zeros are allowed. Write $v_i(x)\ge0$ for the magnitude of agent $i$'s value for item $x$, so that the actual value is $-v_i(x)$ for chores. Let $V_{ij}$ be the sum of these magnitudes over $j$'s assigned bundle, according to $i$. Fix $i\ne j$. Call $V_{ij}$ the \emph{burden} and $V_{ii}$ the \emph{credit} for goods; for chores call $V_{ii}$ the burden and $V_{ij}$ the credit. By Definition 2.4 of \cite{agmp}, $\beta$-EF1 requires for each comparison
+\[
+  \beta\,(\text{burden after removing at most one burden item})
+       \le \text{credit}.
+\]
+If no deletion is used but there is envy, the burden is nonempty and deleting an arbitrary burden item also works.
+
+\begin{theorem}\label{thm}
+For fixed $n\ge2$ and $0<\beta<1$, put $d=3^{n-1}$ and $q=n(n+1)$. Let $N\ge1$ be a known upper bound on each agent's number of distinct values. A deterministic online algorithm with
+\[
+                  b=\Oh\bigl(N^{d/(d+1)}\bigr)
+\]
+achieves $\beta$-EF1 after every tick in DAB. In SAS it achieves $\beta$-EF1 at every $q$-th tick and at completion, and after every multiple of $q$ assignments. These guarantees hold separately for goods and for chores.
+\end{theorem}
+
+For a horizon $m$ and a personalized $k$-value bound, take $N=\min(k,m)$ when both are known. For an unknown horizon take $N=k$; with only a known horizon take $N=m$. No knowledge of the actual palettes is needed. Section~6 of~\cite{agmp} asks about smaller buffers with approximate temporal-EF1 in DAB or checks every few steps in SAS. The theorem gives $o(N)$ for each fixed $n$, with a checkpoint period depending on $n$. This does not close their separate exact-EF1 gap at $\beta=1$, treat mixed manna, optimize the exponent, or provide a period uniform in $n$.
+
+One cannot simply ask that all rows share an ordering when a neutral assignment fails. Take indices $j=0,\ldots,L-1$, two rows valuing $j$ at $a^j$ and a third valuing it at $a^{L-1-j}$, where $a>1+1/\beta$. In a nonempty allocation one of the first two agents misses the highest assigned index $j$ and receives less than $\beta a^j$, so even approximate envy-freeness without deletion fails. Yet no two items have a common order in all three rows.
+
+\section{Proof strategy and two accounts}
+Choose rational $r>1$ and $0<\eps\le1$ with $r+2\eps\le1/\beta$. Choose positive integers $K,\lambda$ with
+\[
+     \eps K\ge 2q+2,\qquad r^\lambda\ge K.
+\]
+The nondecreasing reference in row $i$ is $U_i=V_{ii}$ for goods and $U_i=\min_{j\ne i}V_{ij}$ for chores. Thus $U_i$ never exceeds any associated credit. Define
+\[
+  C=qN+n\,2^n N^{n^2},\qquad \tau_i=\eps U_i/C.
+\]
+Let $u\ge1$ be the least integer with $r^u\ge C/\eps$.
+
+Until the terminal drain we work with a virtual sequence of updates, each issuing $n+1$ packets of $n$ items each. In every packet each agent receives exactly one item. A packet is classified separately in each row as \emph{passive} or \emph{active}. These labels on assigned items never change. The following two bounds hold after each update, in every comparison:
+\begin{enumerate}
+\item[(P)] Passive burden is at most $r$ times passive credit plus $\eps U_i$.
+\item[(A)] Let $M_i$ be the largest magnitude in row $i$ among all assigned active items, regardless of recipient. Their total in row $i$ is at most $2M_i$. Active burden, after at most one deletion, is at most $\eps$ times active credit. Use zero for an empty active history.
+\end{enumerate}
+Adding the bounds proves $\beta$-EF1, since $U_i$ is at most total credit. The purpose of (A)'s total bound is to let a later update pay for \emph{all} old active items and use its deletion on a new item.
+
+A row of a packet is \emph{flat} if all its magnitudes are within factor $r$ of one another, including the all-zero case. Its passive bound then holds with no additive term, irrespective of the assignment. A packet that is active in a row will have strongly separated values there.
+
+\section{The free-set search}
+Let $t$ be the least positive integer with $N<t^{d+1}$, and set $T=t^d$, $J=nt$. Each \emph{paid} update will increase some reference past at least $T$ distinct palette levels, all strictly above its previous value and at most its new value. There can be fewer than $J$ paid updates, since all rows together have at most $nN<J T$ levels. No unseen level is needed by the algorithm. Define
+\begin{align*}
+ D&=3nq+1,& \ell&=(J+1)D+n+2,& P&=n(2\ell+1),\\
+ p_0&=P,& p_{a+1}&=(\lambda+1)p_a^3,&
+ Z&=u+T+\lambda p_{n-1}+1,\\
+ B&=n^2 Z+n.&&&&
+\end{align*}
+A search takes at least $nB+n(u+1)^n$ free items. It returns either one tentative ordinary packet or a ladder of $P$ distinct items. All searches within one update use its initial references.
+
+\subsection{Two kinds of ordinary packet}
+\paragraph{Low case.}
+Suppose no row has $B$ free items above its reference. Exclude all such items in all rows, fewer than $nB$. Classify the others in each row using the tiny interval $[0,\tau_i]$ and the $u$ intervals
+\[
+        (r^{a-1}\tau_i,r^a\tau_i],\qquad 1\le a\le u.
+\]
+These cover all magnitudes at most $U_i$. Hence $n$ items share a class in every row. Order these items by arrival and record their type: the ordered $n\times n$ matrix of magnitudes and the set of tiny rows. There are at most $2^n N^{n^2}$ types over the entire run.
+
+For each type maintain a global counter. Assign successive committed copies of this tuple by cyclic shifts with period $n$. Complete cycles give each recipient identical total value in each row. A non-tiny row is flat. For a tiny row, each incomplete cycle contributes at most $n\tau_i$ burden per comparison, even if its previous occurrences were far in the past, since the threshold is nondecreasing. The total extra charge to a row is at most $n\,2^n N^{n^2}\tau_i$.
+
+\paragraph{High case.}
+Otherwise choose $B$ items all above some row's reference. On this search set draw edges from each agent $j$ to items $x$ satisfying
+\[
+\begin{array}{rcll}
+\max_y v_j(y)&\le&\max\{r v_j(x),\tau_j\}&\text{for goods},\\
+v_j(x)&\le&\max\{r\min_y v_j(y),\tau_j\}&\text{for chores}.
+\end{array}
+\]
+A matching saturating the agents yields a packet: assign the matched item to each agent, with no rotation. Every burden is at most $r$ times credit or at most $\tau_j$ in its row. For the row used to choose the search set, the reference increases past at least one fresh level: all receipts exceed the old reference and the new reference is at least the minimum receipt. Count each completed update containing a high packet once. There are at most $nN$ such updates, hence at most $(n+1)nN=qN$ high packets. Their additional charge per comparison is at most $qN\tau_i$.
+
+All ordinary packets are passive in all rows. These bounds together with the flat rows of paid packets give (P). The distinction matters for chores: rotating a near-minimum matching could force an agent to take an arbitrarily costly outlier.
+
+\subsection{Failure certifies a ladder}
+On a matching failure temporarily remove the whole neighborhood of a Hall-deficient set of agents, at most $n-1$ items. On goods each deficient row has its maximum reduced by a factor strictly greater than $r$, and its old maximum exceeds $\tau_i$. On chores its new minimum is strictly greater than both $r$ times its old minimum and $\tau_i$. These facts follow from the defining edge inequalities applied to every remaining item. Repeat to success or $nZ$ failures. At least $n$ items remain throughout. Restore all temporarily hidden items to the free pool.
+
+At $nZ$ failures a single row has $Z$ witnessed extrema. Use chronological order for goods and reverse chronological order for chores, discarding the last entry in the chosen order. The $Z-1$ resulting values decrease by factors strictly greater than $r$ and are all above $\tau_i$. Thus the first $\lambda p_{n-1}+T$ values exceed $U_i$. Take positions $1,1+\lambda,\ldots,1+(p_{n-1}-1)\lambda$. The resulting $p_{n-1}$ items are strictly factor-$K$ separated and exceed the following $T$ witnessed levels, all above $U_i$. These are actual distinct palette levels.
+
+\begin{lemma}\label{thin}
+From $(\lambda+1)p^3$ nonnegative entries of a list one can select, in list order, $p$ entries either flat or positive and monotone with consecutive ratios strictly greater than $K$ in one direction.
+\end{lemma}
+\begin{proof}
+Take $p$ zeros if available. For each positive entry record the lengths of the longest increasing and decreasing subsequences ending there with successive magnitudes separated by a factor strictly greater than $K$. Unless a length reaches $p$, there are at most $(p-1)^2$ classes of equal length pairs. Magnitudes within one class differ by at most a factor $K$, else one length would increase. Cover a class by $\lambda$ successive factor-$r$ intervals starting at its minimum. If no interval holds $p$ entries there were at most $(p-1)+\lambda(p-1)^3$ entries in total, a contradiction.
+\end{proof}
+
+Apply Lemma~\ref{thin} once per other row, taking subsequences in the inherited order. Keep $P$ items and group them into $2\ell+1$ consecutive packets indexed $-\ell,\ldots,\ell$. This is a \emph{ladder}. In each row the entire ladder is flat (passive), or positive and strictly factor-$K$ separated in a monotone direction (active). The direction may vary across rows. Its original charge row is active. Assigning any whole fresh packet pays the $T$ intervening levels in this row, irrespective of the bijection.
+
+\section{Paid updates}
+For each previously active row $i$, keep a witnessing ladder on which $M_i$ occurs in an assigned packet. Keep just these at most $n$ ladders live, reserving all their unissued packets. Unissued items of a ladder that ceases to be live return to the free pool. Assigned items never do. Initially no ladder is live.
+
+A paid update has $n+1$ slots. Give each previously active row $i$ one slot on its witnessing ladder, with candidates the next $D$ packets beyond the packet of $M_i$ in that row's increasing direction. They are unissued, since otherwise the row had a higher assigned active value. Every candidate there exceeds $K M_i$ in row $i$. Fill the remaining slots from the fresh ladder, with candidates at indices $1,\ldots,D$ for each such slot. By induction after $j$ paid updates every issued packet on a live ladder has index of absolute value at most $jD$. Since $j<J$ before a paid update, the choices fit.
+
+\begin{lemma}\label{slots}
+Given these slots, one can choose a candidate per slot so that any two chosen packets, in each row active on both ladders, have magnitude intervals $[L_A,H_A]$, $[L_B,H_B]$ satisfying
+\[
+                 K H_A<L_B\quad\text{or}\quad K H_B<L_A.
+\]
+This also holds for any $D$ distinct candidate packets per slot from the designated ladder, without a consecutiveness condition.
+\end{lemma}
+\begin{proof}
+For any fixed row and ordered pair of distinct active slots, the bad event $L_A\le L_B\le K H_A$ determines the choice in $A$ given the choice in $B$: the intervals $[L_A,K H_A]$ for the $D$ candidates in slot $A$ are disjoint. At most a $1/D$ fraction of all choice functions cause this event. There are at most $n(n+1)^2<D$ events, counting both orders. Their union cannot cover all choices. A repeated packet is ruled out because every ladder has an active row.
+\end{proof}
+
+Assign each selected packet bijectively, arbitrarily. In a row with active packets there is now a unique dominant active packet. Write $L,H$ for its minimum and maximum. Other active packets of this update have every magnitude below $L/K$. All past active items have total at most $2L/K$, by the row's designated slot or zero history. Delete the burden item in the dominant packet. The residual active burden is at most
+\[
+                   (q+2)L/K \le \eps L
+\]
+while the active credit is at least $L$. Also the dominant packet itself has only one magnitude $H$, all its other values below $H/K$. Thus the total over all active items, past and present, is at most $[1+(q+2)/K]H\le2H$. This proves (A). The new maximum was issued in this update, so the witnessing ladders can indeed be refreshed. No previous label changes.
+
+\section{Operation and space bound}
+Take $b$ the least multiple of $q$ at least
+\[
+                nP+q+nB+n(u+1)^n .
+\]
+Wait until the pool has $b+1$ unassigned items. At most $nP$ are reserved. Seek $n+1$ disjoint ordinary packets, using the same pre-update references each time, and setting successful tentative packets aside. Each search still has enough free items. If all succeed, issue all the packets and update their counters. If a search instead returns a ladder, cancel the tentative packets without changing counters and perform a paid update. In either case release $q$ items, and wait to fill again. If the final arrival fills the pool, do the normal update before draining.
+
+The argument for paid updates is not circular. As long as fewer than $J$ such updates have taken place, the next one fits. If that update were the $J$-th, its charge, together with prior charges, would require at least $JT>nN$ distinct row-level pairs. Thus it cannot occur.
+
+For fixed $n,\beta$, we have $P=\Oh(t)$ and $p_{n-1}=\Oh(t^{3^{n-1}})=\Oh(t^d)$. Also $u=\Oh(1+\log N)$, so $(u+1)^n=\Oh(t^d)$, for instance using $\log N\le(d+1)\log t$ and $n\le d$. Hence $b=\Oh(t^d)$ and $t\le1+N^{1/(d+1)}$. All steps can be deterministic. For fixed $n,\beta$ one may enumerate the slot choices in Lemma~\ref{slots}, find matchings by ordinary augmenting paths, test deficiency by enumerating subsets of agents, and form the subsequences by dynamic programming. With rational input, the computations take polynomially many arithmetic operations and comparisons; the bound is asymptotic, not a small practical buffer size.
+
+\section{Draining the remaining items}\label{drain}
+All reservations are in the residual pool. With no active history, use ordinary cyclic round robin on this pool, each agent taking a favorite remaining item in turn (largest good, cheapest chore). This cyclic portion alone is EF1 at every prefix: on goods charge each opponent's pick to the observer's preceding pick, except possibly the opponent's first. On chores charge each of the observer's picks to the opponent's following pick, except possibly the observer's last. Combine with (P).
+
+\paragraph{Goods with active history.}
+Use the same cyclic rule. For every previously active row $i$ a whole unissued packet beyond $M_i$ remains available. Thus there are at least $n$ items and the first receipt of $i$ exceeds $K M_i$. At each positive multiple of $q$ items drained and at completion the previous active total is at most $2/K$ times the drain credit. Together the old active burden and drain burden after the round-robin deletion are at most $1+2/K$ times the drain credit. Add (P), whose additive term uses a reference bounded by total credit, including the old active credit.
+
+\paragraph{Chores with active history.}
+Let $s$ be the residual size modulo $q$. Choose a previously active row $i^*$. On its witnessing ladder reserve the next $n+1$ packets past $M_{i^*}$ in that row's increasing direction, and set aside exactly $s$ of these $q$ items. Select $n+1$ guard packets by Lemma~\ref{slots}, one slot per previously active row, with any extra slots using $i^*$'s ladder and direction. Take the first $D$ candidates beyond each corresponding old maximum, skipping the $n+1$ entire packets just reserved. This costs at most $D+n+1$ indices beyond the old maximum, within $\ell$. In row $i^*$, each set-aside cost is below $L/K$, where $L$ is the minimum of that row's dominant guard packet.
+
+The order of allocation matters. First issue the $q$ guard items. In each guard packet separately allocate by serial cheapest choices in order $n,n-1,\ldots,1$. Then allocate all remaining chores except the $s$ set-asides, including the unused members of the skipped packets, by cyclic cheapest choices in order $1,2,\ldots,n$. Their number is divisible by $q$. Give all $s$ final chores to $i^*$.
+
+Consider a positive multiple-of-$q$ drain prefix or completion. All guards have been assigned and the cyclic portion consists of complete cycles. Fix row $i$ and opponent $j$. If the row has any active guard, write $L$ for the dominant guard minimum.
+\begin{itemize}
+\item If $i<j$, each cyclic cost to $i$ is at most the corresponding cost of $j$ in the same cycle. Delete $i$'s dominant active guard item. Other active guard costs to $i$ plus the old active total are at most $(q+2)L/K$.
+\item If $i>j$, delete $i$'s last cyclic receipt if one exists. Its other cyclic costs are bounded by $j$'s costs in the next cycles. In \emph{every} active guard packet $i$ chose before $j$, so its cost is at most $1/K$ times $j$'s cost there. The old active total adds at most $2L/K$. Together the active guard burden and old active burden cost at most $3/K$ times active guard credit.
+\end{itemize}
+The final set-asides add at most $qL/K$ burden to $i^*$ and cannot hurt any other observer. In both cases the active guard burden and the old active burden, after the indicated deletion and including any set-asides, is at most $\eps$ times active guard credit by $\eps K\ge2q+2$. A row with no active guard has no active history and is not $i^*$; only the cyclic comparison and flat guards are needed. Passive guard packets are flat throughout. Add (P), retaining old active credit on the right and using $U_i$ from before the drain, which is bounded by total credit. This proves the drain guarantee for chores.
+
+\section{Serialization and share guarantees}
+DAB exposes each update and the drain as whole batches. SAS simulates these virtual commitments and releases one queued item per tick from $b+1$ onward, adding the drain to the queue on the end signal. At time $j\le m$ at least $\max(0,j-b)$ items have been virtually committed. After the end all have been committed. Thus every released item has arrived, and the actual backlog never exceeds $b$. If $m<b$, waiting is permitted by the at-most-one rule. Since $b$ is divisible by $q$, every $q$-th tick has a multiple of $q$ assignments or is already complete. This finishes the proof of Theorem~\ref{thm}.
+
+\begin{corollary}
+At the stated checkpoints, take shares on the \emph{allocated} items only. For goods the same buffer order suffices for any fixed fraction $0<\alpha<1/n$ of the maximin share. For chores the cost is at most
+\[
+                  \frac{n+(n-1)\beta}{1+(n-1)\beta}
+\]
+times the minimax share in costs.
+\end{corollary}
+\begin{proof}
+For one observer remove all at most $n-1$ EF1 exemptions. Some part of each $n$-partition avoids them all, hence is worth at most $[1+(n-1)/\beta]U_i$. The guaranteed fraction $\beta/(\beta+n-1)$ approaches $1/n$ from below.
+
+For chores let $A$ be the observer's cost, $S$ the total cost and $M$ the minimum over $n$-partitions of the largest part cost. Every single cost is at most $M$ and $S\le nM$. Summing the $n-1$ comparisons gives $(n-1)\beta(A-M)\le S-A\le nM-A$, as required.
+\end{proof}
+
+\paragraph{Scope of verification.}
+The accompanying Lean development checks the finite free-set trichotomy, uniform parameter bounds, rank accounting, joint choice of separated packets, passive and active inequalities, round-robin comparisons, terminal set-asides and timing arithmetic. Their assembly into an online algorithm, including the correspondence of row records to physical items, is a paper proof, not a formally verified executable. Exact tests include certified early updates on deliberately constructed inputs; they do not require the worst-case sufficient pool size to fill. This work used AI assistance for exploration, drafting, implementation and verification.
+
+\begin{thebibliography}{1}
+\bibitem{agmp} G.~Amanatidis, G.~Giaconi, E.~Markakis, and N.~Protopapas.
+\emph{Online Fair Division Meets Reordering Buffers}.
+NeurIPS 2026. \href{https://arxiv.org/abs/2607.01159v2}{arXiv:2607.01159v2}, especially Definitions 2.1 and 2.4--2.5, Section 2.1 and Section 6.
+\end{thebibliography}
+\end{document}

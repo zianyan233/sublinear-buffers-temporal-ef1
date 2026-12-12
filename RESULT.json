@@ -1,0 +1,47 @@
+{
+  "status": "PROMISING",
+  "headline": "Sublinear buffers for approximate EF1 at all batch steps and periodically for singleton releases, for any fixed number of agents; separate exact-EF1 question not claimed.",
+  "theorems": [
+    "For fixed n>=2 and fixed 0<beta<1 put d=3^(n-1), q=n(n+1). An upper bound N>=1 on every agent's number of distinct values suffices for deterministic O_{n,beta}(N^(d/(d+1))) buffering, separately for goods or chores.",
+    "The checkpoints are every tick in DAB; every q-th tick, every q-th assignment, and completion in SAS.",
+    "At these checkpoints on allocated items, the same construction guarantees at least beta/(beta+n-1) of goods maximin share or at most (n+(n-1)beta)/(1+(n-1)beta) of chores minimax share."
+  ],
+  "source": "https://arxiv.org/pdf/2607.01159v2#page=22",
+  "lean_files": [
+    "lean/GAccount.lean",
+    "lean/GAudit.lean",
+    "lean/GBase.lean",
+    "lean/GBridge.lean",
+    "lean/GCells.lean",
+    "lean/GCharge.lean",
+    "lean/GChore.lean",
+    "lean/GDrain.lean",
+    "lean/GEnvelope.lean",
+    "lean/GFinal.lean",
+    "lean/GHall.lean",
+    "lean/GIndices.lean",
+    "lean/GIntervals.lean",
+    "lean/GOrders.lean",
+    "lean/GReserve.lean",
+    "lean/GSMMS.lean",
+    "lean/GSelect.lean",
+    "lean/GSigns.lean",
+    "lean/GThin.lean",
+    "lean/GTime.lean",
+    "lean/GTrichotomy.lean",
+    "lean/GUniform.lean",
+    "lean/GWidth.lean"
+  ],
+  "verify_cmd": "set -eo pipefail; sha256sum -c SHA256SUMS; python3 -B verification/paired.py | diff -u verification/paired.log -; python3 -B verification/ledger.py | diff -u verification/ledger.json -; (cd lean && lake build Sublinear)",
+  "lean": "4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "formal_scope": "Free-set trichotomy, width and charge bounds, physical index and timing arithmetic, joint packet choice, pairwise ledgers, greedy prefixes, terminal inequalities and share bounds. The online assembly and identification of physical records are paper proofs, not an end-to-end verified executable.",
+  "verified": {
+    "lean_concat_sha256": "6b94b295d441564a8328ca1279b48a0a59183b05a1c069330337d47eb94f9d31",
+    "lean_checks": 120,
+    "cold_exit": 0,
+    "cold_milliseconds": 18166,
+    "paired_exit": 0,
+    "ledger_exit": 0
+  }
+}
