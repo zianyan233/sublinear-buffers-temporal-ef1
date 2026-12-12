@@ -1,5 +1,7 @@
 # Sublinear reordering buffers for temporal approximate EF1
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25133661.svg)](https://doi.org/10.5281/zenodo.25133661)
+
 A research preprint by **Yuanhongde Wang** ([ORCID](https://orcid.org/0009-0002-0915-1481)).
 
 [Paper](paper/general.pdf) · [TeX](paper/general.tex) · [Lean declarations](lean/GAudit.lean) · [Build log](verification/build.log)
